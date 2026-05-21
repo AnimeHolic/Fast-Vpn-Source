@@ -1,0 +1,32 @@
+<resources>
+
+    <style name="Theme.SagerNet.Dynamic">
+        <item name="colorPrimary">@android:color/system_accent1_600</item>
+        <item name="colorPrimaryDark">@android:color/system_accent1_700</item>
+        <item name="colorAccent">@android:color/system_accent1_400</item>
+        <item name="colorMaterial100">@android:color/system_accent1_300</item>
+        <item name="colorMaterial300">@android:color/system_accent1_500</item>
+    </style>
+
+    <style name="Theme.SagerNet.Dialog.Dynamic">
+        <item name="colorPrimary">@android:color/system_accent1_600</item>
+        <item name="colorPrimaryDark">@android:color/system_accent1_700</item>
+        <item name="colorAccent">@android:color/system_accent1_400</item>
+        <item name="colorMaterial100">@android:color/system_accent1_300</item>
+        <item name="colorMaterial300">@android:color/system_accent1_500</item>
+    </style>
+
+    <style name="Theme.SagerNet.Start" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorPrimary">@android:color/transparent</item>
+        <item name="colorPrimaryDark">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_foreground</item>
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+    </style>
+
+</resources>

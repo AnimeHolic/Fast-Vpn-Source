@@ -1,0 +1,202 @@
+/******************************************************************************
+ *                                                                            *
+ * Copyright (C) 2021 by nekohasekai <contact-sagernet@sekai.icu>             *
+ *                                                                            *
+ * This program is free software: you can redistribute it and/or modify       *
+ * it under the terms of the GNU General Public License as published by       *
+ * the Free Software Foundation, either version 3 of the License, or          *
+ *  (at your option) any later version.                                       *
+ *                                                                            *
+ * This program is distributed in the hope that it will be useful,            *
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of             *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the              *
+ * GNU General Public License for more details.                               *
+ *                                                                            *
+ * You should have received a copy of the GNU General Public License          *
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.       *
+ *                                                                            *
+ ******************************************************************************/
+
+package com.rs.vpn.ui
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Typeface
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.TextView
+import androidx.activity.result.component1
+import androidx.activity.result.component2
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.net.toUri
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.setPadding
+import androidx.core.view.updatePadding
+import androidx.core.widget.NestedScrollView
+import androidx.recyclerview.widget.RecyclerView
+import com.danielstone.materialaboutlibrary.MaterialAboutFragment
+import com.danielstone.materialaboutlibrary.items.MaterialAboutActionItem
+import com.danielstone.materialaboutlibrary.items.MaterialAboutTitleItem
+import com.danielstone.materialaboutlibrary.model.MaterialAboutCard
+import com.danielstone.materialaboutlibrary.model.MaterialAboutList
+import com.rs.vpn.BuildConfig
+import com.rs.vpn.R
+import com.rs.vpn.database.DataStore
+import com.rs.vpn.ktx.dp2px
+import com.rs.vpn.ktx.dp2pxf
+import com.rs.vpn.ktx.snackbar
+import libsagernetcore.Libsagernetcore
+
+class AboutFragment : ToolbarFragment(R.layout.layout_about) {
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        toolbar.setTitle(R.string.menu_about)
+
+        ViewCompat.setOnApplyWindowInsetsListener(view.findViewById(R.id.layout_about)) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+                        or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.updatePadding(
+                left = bars.left,
+                right = bars.right,
+                bottom = bars.bottom + dp2px(64),
+            )
+            insets
+        }
+
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.about_fragment_holder, AboutContent())
+            .commitAllowingStateLoss()
+
+        (requireActivity() as? MainActivity)?.onBackPressedCallback?.isEnabled = true
+    }
+
+    class AboutContent : MaterialAboutFragment() {
+
+        val requestIgnoreBatteryOptimizations = registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { (resultCode, _) ->
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.about_fragment_holder, AboutContent())
+                .commitAllowingStateLoss()
+        }
+
+        override fun getMaterialAboutList(activityContext: Context?): MaterialAboutList {
+            try {
+                if (activityContext == null) {
+                    return MaterialAboutList.Builder().build()
+                }
+                return MaterialAboutList.Builder()
+                    .addCard(MaterialAboutCard.Builder()
+                        .outline(false)
+                        .addItem(MaterialAboutTitleItem.Builder()
+                            .icon(R.mipmap.ic_launcher)
+                            .text(R.string.app_name)
+                            .setOnLongClickAction {
+                                AlertDialog.Builder(activityContext).apply {
+                                    setView(NestedScrollView(activityContext).apply {
+                                        setPadding(dp2px(16), dp2px(16), dp2px(16), 0)
+                                        addView( HorizontalScrollView(activityContext).apply {
+                                            addView(TextView(activityContext).apply {
+                                                text = resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
+                                                textSize = dp2pxf(4)
+                                                typeface = Typeface.MONOSPACE
+                                                isSingleLine = false
+                                                setTextIsSelectable(true)
+                                                setHorizontallyScrolling(false)
+                                            })
+                                        })
+                                    })
+                                    setPositiveButton(android.R.string.ok, null)
+                                }.show()
+                            }
+                            .build())
+                        .addItem(MaterialAboutActionItem.Builder()
+                            .icon(R.drawable.ic_baseline_update_24)
+                            .text(R.string.app_version)
+                            .subText(BuildConfig.VERSION_NAME)
+                            .setOnLongClickAction {
+                                DataStore.enableDebug = !DataStore.enableDebug
+                                snackbar(if (DataStore.enableDebug) "developer mode enabled" else "developer mode disabled").show()
+                            }
+                            .build())
+                        .addItem(MaterialAboutActionItem.Builder()
+                            .icon(R.drawable.ic_baseline_airplanemode_active_24)
+                            .text(getString(R.string.version_x, "v2ray-core"))
+                            .subText(Libsagernetcore.getV2RayVersion() + "-fork")
+                            .setOnClickAction {
+                                startActivity(Intent(
+                                    Intent.ACTION_VIEW,
+                                    "https://github.com/dyhkwong/v2ray-core/tree/dev-sagernet".toUri()
+                                ))
+                            }
+                            .build())
+                        .addItem(MaterialAboutActionItem.Builder()
+                            .icon(R.drawable.ic_baseline_info_24)
+                            .text(getString(R.string.version_x, "Go"))
+                            .subText(Libsagernetcore.getGoVersion())
+                            .setOnLongClickAction {
+                                AlertDialog.Builder(activityContext).apply {
+                                    setView(NestedScrollView(activityContext).apply {
+                                        setPadding(dp2px(16), dp2px(16), dp2px(16), 0)
+                                        addView( HorizontalScrollView(activityContext).apply {
+                                            addView(TextView(activityContext).apply {
+                                                text = Libsagernetcore.getDepInfo()
+                                                textSize = dp2pxf(4)
+                                                typeface = Typeface.MONOSPACE
+                                                isSingleLine = false
+                                                setTextIsSelectable(true)
+                                                setHorizontallyScrolling(false)
+                                            })
+                                        })
+                                    })
+                                    setPositiveButton(android.R.string.ok, null)
+                                }.show()
+                            }
+                            .build())
+                        .apply {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                val pm = activityContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+                                if (!pm.isIgnoringBatteryOptimizations(activityContext.packageName)) {
+                                    addItem(MaterialAboutActionItem.Builder()
+                                        .icon(R.drawable.ic_baseline_running_with_errors_24)
+                                        .text(R.string.ignore_battery_optimizations)
+                                        .subText(R.string.ignore_battery_optimizations_sum)
+                                        .setOnClickAction {
+                                            requestIgnoreBatteryOptimizations.launch(
+                                                Intent(
+                                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                                    "package:${activityContext.packageName}".toUri()
+                                                )
+                                            )
+                                        }.build())
+                                }
+                            }
+                        }
+                        .build())
+                    .build()
+            } catch (_: IllegalStateException) {
+                return MaterialAboutList.Builder().build()
+            }
+        }
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+
+            view.findViewById<RecyclerView>(com.danielstone.materialaboutlibrary.R.id.mal_recyclerview).apply {
+                overScrollMode = RecyclerView.OVER_SCROLL_ALWAYS
+            }
+        }
+
+    }
+
+}

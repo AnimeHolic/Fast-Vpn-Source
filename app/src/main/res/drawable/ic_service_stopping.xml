@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/ic_service_busy">
+    <target android:name="path">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:propertyName="pathData"
+                android:duration="@android:integer/config_mediumAnimTime"
+                android:valueFrom="M2,12L10.5,7.2L9.4,10.2L18.2,10.2L18.2,13.8L9.4,13.8L10.5,16.8L2,12ZM16,4C12.69,4 10,6.69 10,10C10,13.31 12.69,16 16,16C19.31,16 22,13.31 22,10C22,6.69 19.31,4 16,4Z"
+                android:valueTo="M2,12L10.5,7.2L9.4,10.2L18.2,10.2L18.2,13.8L9.4,13.8L10.5,16.8L2,12ZM16,4C12.69,4 10,6.69 10,10C10,13.31 12.69,16 16,16C19.31,16 22,13.31 22,10C22,6.69 19.31,4 16,4Z"
+                android:valueType="pathType"
+                android:interpolator="@android:interpolator/fast_out_slow_in"/>
+        </aapt:attr>
+    </target>
+</animated-vector>
